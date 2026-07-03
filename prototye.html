@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beamz — Hiring Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Rubik:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#07070C;
+  --bg-1:#0B0C14;
+  --violet:#7C5CFF;
+  --mint:#2FE6B8;
+  --coral:#FF5C7C;
+  --brass:#D3AF67;
+  --brass-dark:#8a6f39;
+
+  --glass-bg:rgba(255,255,255,0.045);
+  --glass-bg-strong:rgba(255,255,255,0.07);
+  --glass-border:rgba(255,255,255,0.10);
+  --glass-hi:rgba(255,255,255,0.14);
+
+  --screen:#0A0B10;
+  --screen-hi:#111219;
+
+  --text:#F1F0F7;
+  --muted:#9694A8;
+  --muted-dim:#5F5D72;
+
+  --font-display:'Space Grotesk',sans-serif;
+  --font-rubik:'Rubik',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  color:var(--text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 800px 500px at 15% -10%, rgba(124,92,255,0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(47,230,184,0.10), transparent 55%),
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0));
+  background-attachment:fixed;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ---------- shared glass surface ---------- */
+.glass{
+  background:linear-gradient(165deg, var(--glass-bg-strong), var(--glass-bg));
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--glass-border);
+  box-shadow:0 1px 0 var(--glass-hi) inset, 0 8px 24px rgba(0,0,0,0.35);
+}
+.screen-inset{
+  background:linear-gradient(180deg, var(--screen-hi), var(--screen));
+  border-radius:10px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.7);
+}
+
+/* small tactile rivet accent, used sparingly */
+.rivet{
+  width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(0,0,0,0.4) 70%);
+  box-shadow:0 1px 1px rgba(0,0,0,0.4);
+}
+
+/* ---------- NAV — glassmorphism ---------- */
+nav{
+  position:sticky;top:14px;z-index:40;
+  margin:0 auto;max-width:1180px;
+}
+.nav-inner{
+  margin:0 28px;padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-radius:16px;
+  background:linear-gradient(165deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+  backdrop-filter:blur(20px) saturate(150%);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 1px 0 rgba(255,255,255,0.16) inset, 0 10px 30px rgba(0,0,0,0.45);
+}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px;cursor:pointer;letter-spacing:-0.01em}
+.logo-mark{
+  width:28px;height:28px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(155deg, #2a2b38, #14141d);
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:0 1px 0 rgba(255,255,255,0.14) inset, 0 2px 6px rgba(0,0,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:15px;height:15px}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-link{
+  font-size:13.5px;font-weight:500;color:var(--muted);padding:8px 14px;border-radius:10px;
+  cursor:pointer;border:none;background:none;font-family:var(--font-body);
+  transition:all .15s;
+}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{
+  color:var(--text);
+  background:rgba(255,255,255,0.08);
+  box-shadow:0 1px 0 rgba(255,255,255,0.14) inset, inset 0 -1px 6px rgba(0,0,0,0.25);
+}
+.nav-cta{
+  font-family:var(--font-display);
+  background:linear-gradient(180deg,#ffffff,#d9d6e8);
+  color:#111;font-weight:700;font-size:13.5px;
+  padding:9px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.6);cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,0.7) inset, 0 3px 8px rgba(0,0,0,0.35);
+  transition:transform .1s;
+}
+.nav-cta:active{transform:translateY(1px)}
+
+/* ---------- PAGE SWITCH ---------- */
+.page{display:none;animation:fadein .32s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- EXPLORE ---------- */
+.explore-head{padding:44px 0 26px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:11px;color:var(--mint);letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.led-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 6px var(--mint)}
+.explore-head h1{font-family:var(--font-display);font-size:32px;font-weight:600;letter-spacing:-0.02em}
+.explore-head p{color:var(--muted);margin-top:8px;font-size:14.5px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:60px}
+.card{
+  border-radius:16px;overflow:hidden;position:relative;
+  transition:transform .18s, border-color .18s;
+}
+.card:hover{transform:translateY(-3px)}
+.card-media{height:110px;margin:10px;border-radius:10px;position:relative;overflow:hidden}
+.card-media.g1{background:linear-gradient(135deg, rgba(124,92,255,0.35), rgba(47,230,184,0.15))}
+.card-media.g2{background:linear-gradient(135deg, rgba(255,92,124,0.3), rgba(124,92,255,0.15))}
+.card-media.g3{background:linear-gradient(135deg, rgba(47,230,184,0.3), rgba(124,92,255,0.15))}
+.card-body{padding:6px 16px 16px}
+.card-tag{font-family:var(--font-mono);font-size:10.5px;color:var(--muted-dim);text-transform:uppercase;letter-spacing:.06em}
+.card-title{font-family:var(--font-display);font-size:15.5px;font-weight:600;margin-top:6px}
+.card-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* Hiring banner — signature: glass + beam sweep + brass plaque + gauge lights */
+.hiring-banner{
+  grid-column:span 3;position:relative;padding:34px 38px;
+  display:flex;align-items:center;justify-content:space-between;gap:26px;
+  border-radius:18px;overflow:hidden;
+}
+.hiring-banner::before{
+  content:'';position:absolute;top:-50%;left:-20%;width:45%;height:200%;
+  background:linear-gradient(100deg, transparent 0%, rgba(124,92,255,0.20) 45%, rgba(47,230,184,0.26) 50%, rgba(124,92,255,0.20) 55%, transparent 100%);
+  transform:rotate(8deg);
+  animation:sweep 6s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes sweep{0%{left:-30%}50%{left:70%}100%{left:-30%}}
+.hiring-left{position:relative;z-index:1;max-width:600px}
+.plaque{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:11px;color:#3a2f14;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;
+  background:linear-gradient(180deg, #f0d99a, var(--brass) 50%, var(--brass-dark));
+  padding:5px 12px;border-radius:6px;margin-bottom:14px;
+  box-shadow:0 1px 0 rgba(255,255,255,0.5) inset, 0 2px 4px rgba(0,0,0,0.4);
+}
+.plaque .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);box-shadow:0 0 6px var(--coral);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hiring-banner h2{font-family:var(--font-display);font-size:25px;font-weight:600;letter-spacing:-0.01em}
+.hiring-banner p{color:var(--muted);margin-top:9px;font-size:14px;max-width:500px}
+.hiring-right{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;align-items:flex-end;flex-shrink:0}
+
+.gauge{position:absolute;top:16px;right:16px;display:flex;gap:4px;z-index:1}
+.gauge i{width:4px;height:14px;border-radius:2px;background:rgba(255,255,255,0.08)}
+.gauge i.lit{background:var(--mint);box-shadow:0 0 6px var(--mint)}
+
+/* buttons — skeuomorphic gloss with neon gradient */
+.btn-primary{
+  font-family:var(--font-display);
+  background:linear-gradient(180deg, #a98bff, var(--violet) 55%, #5a3fd6);
+  color:#fff;font-weight:700;font-size:14px;
+  border:1px solid rgba(124,92,255,0.5);
+  padding:12px 22px;border-radius:11px;cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,0.4) inset, 0 4px 12px rgba(124,92,255,0.3);
+  white-space:nowrap;transition:transform .12s, filter .12s;
+}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:active{transform:translateY(1px)}
+.hiring-roles-count{font-family:var(--font-mono);font-size:11.5px;color:var(--muted-dim);position:relative;z-index:1}
+
+.btn-secondary{
+  font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--text);
+  background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+  border:1px solid var(--glass-border);
+  padding:10px 18px;border-radius:10px;cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,0.12) inset, 0 3px 8px rgba(0,0,0,0.3);
+  white-space:nowrap;transition:transform .1s, background .15s;
+}
+.btn-secondary:hover{background:rgba(255,255,255,0.09)}
+.btn-secondary:active{transform:translateY(1px)}
+
+/* ---------- CAREERS ---------- */
+.careers-head{padding:44px 0 30px}
+.careers-head h1{font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-0.02em}
+.careers-head p{color:var(--muted);margin-top:10px;max-width:560px;font-size:14.5px}
+
+.role-list{display:flex;flex-direction:column;gap:12px;padding-bottom:70px}
+.role-row{
+  padding:18px 22px;border-radius:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  transition:border-color .15s;
+}
+.role-info{display:flex;align-items:center;gap:15px}
+.role-icon{
+  width:42px;height:42px;border-radius:11px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;color:var(--mint);font-size:15px;
+  text-shadow:0 0 8px rgba(47,230,184,0.5);
+}
+.role-name{font-family:var(--font-display);font-weight:600;font-size:15.5px}
+.role-meta{display:flex;gap:7px;margin-top:6px;flex-wrap:wrap}
+.pill{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--muted);
+  background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);
+  padding:3px 9px;border-radius:100px;
+}
+
+/* ---------- MODAL — glassmorphism ---------- */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(4,4,10,0.55);backdrop-filter:blur(6px);
+  z-index:100;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  width:100%;max-width:620px;overflow:hidden;animation:modalin .22s ease;border-radius:20px;
+  background:linear-gradient(165deg, rgba(30,30,45,0.75), rgba(14,14,22,0.75));
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 1px 0 rgba(255,255,255,0.16) inset, 0 20px 50px rgba(0,0,0,0.55);
+}
+@keyframes modalin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{
+  padding:22px 26px;display:flex;align-items:flex-start;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  background:linear-gradient(180deg, rgba(255,255,255,0.05), transparent);
+}
+.modal-head h3{font-family:var(--font-display);font-size:18px;font-weight:600}
+.modal-head p{color:var(--muted);font-size:12.5px;margin-top:4px}
+.modal-close{
+  width:26px;height:26px;border-radius:8px;font-size:14px;line-height:1;cursor:pointer;
+  background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--glass-border);
+}
+.modal-close:hover{color:var(--text);background:rgba(255,255,255,0.1)}
+.modal-body{padding:22px 26px;max-height:66vh;overflow-y:auto}
+.form-section{margin-bottom:20px}
+.form-section-label{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--mint);text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:12px;
+}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.field input[type=text],.field input[type=email],.field input[type=number],.field textarea,.field select{
+  width:100%;color:var(--text);font-family:var(--font-body);font-size:13.5px;
+  background:rgba(0,0,0,0.28);border:1px solid var(--glass-border);border-radius:9px;
+  padding:11px 13px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,0.35);
+}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--violet);box-shadow:inset 0 2px 6px rgba(0,0,0,0.35), 0 0 0 2px rgba(124,92,255,0.35)}
+.field textarea{resize:vertical;min-height:76px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.dropzone{
+  border-radius:12px;padding:20px;text-align:center;cursor:pointer;
+  background:rgba(0,0,0,0.22);
+  border:1.5px dashed var(--glass-border);
+  transition:border-color .15s, background .15s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--violet);background:rgba(124,92,255,0.08)}
+.dropzone .dz-icon{font-size:20px;margin-bottom:7px}
+.dropzone .dz-text{font-size:13px;color:var(--text);font-weight:600}
+.dropzone .dz-sub{font-size:11.5px;color:var(--muted-dim);margin-top:4px}
+.dropzone.filled{border-color:var(--mint);background:rgba(47,230,184,0.08)}
+.file-chip{
+  display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+  background:rgba(47,230,184,0.1);border:1px solid var(--mint);color:var(--mint);
+  padding:5px 12px;border-radius:100px;font-family:var(--font-mono);font-size:11.5px;
+}
+
+.checkbox-row{
+  display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:10px;
+  background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);
+}
+.checkbox-row input{margin-top:2px;accent-color:var(--violet)}
+.checkbox-row label{font-size:12.5px;color:var(--muted);font-weight:400}
+
+.modal-foot{padding:16px 26px;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border-top:1px solid rgba(255,255,255,0.08);}
+.required-note{font-size:11.5px;color:var(--muted-dim)}
+
+.success-state{padding:48px 26px;text-align:center}
+.success-icon{
+  width:54px;height:54px;border-radius:50%;margin:0 auto 18px;
+  background:radial-gradient(circle at 35% 30%, #7dffb0, #1d8a3f 75%);
+  box-shadow:0 0 0 6px rgba(47,230,184,0.1), 0 0 20px rgba(47,230,184,0.4);
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#062a12;font-weight:700;
+}
+.success-state h3{font-family:var(--font-display);font-size:19px;margin-bottom:8px}
+.success-state p{color:var(--muted);font-size:13.5px;max-width:380px;margin:0 auto}
+
+/* ---------- OPS ---------- */
+.ops-head{padding:52px 0 26px}
+.ops-head h2{font-family:var(--font-display);font-size:25px;font-weight:600;letter-spacing:-0.01em}
+.ops-head p{color:var(--muted);margin-top:8px;font-size:14px;max-width:560px}
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:80px}
+
+/* Discord panel — glass shell around dark terminal-style screen (skeuomorphic inset) */
+.discord-mock{padding:16px;border-radius:16px}
+.discord-mock-head{display:flex;align-items:center;gap:10px;padding:6px 6px 14px}
+.discord-hash{color:var(--muted-dim);font-size:16px;font-family:var(--font-mono)}
+.discord-mock-head span.title{font-weight:600;font-size:13px;color:var(--text);font-family:var(--font-display)}
+.discord-mock-head .label{
+  margin-left:auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted-dim);
+  background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);
+  padding:3px 9px;border-radius:100px;
+}
+.discord-embed{
+  border-radius:12px;padding:16px;
+  border-left:3px solid var(--violet);
+}
+.embed-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.embed-avatar{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:radial-gradient(circle at 32% 28%, #a98bff, #5a3fd6 75%);
+  box-shadow:0 0 10px rgba(124,92,255,0.4);
+}
+.embed-name{font-weight:600;font-size:13.5px;color:var(--text);font-family:var(--font-display)}
+.embed-sub{font-size:11px;color:var(--muted-dim)}
+.embed-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.embed-stat{border-radius:8px;padding:9px 10px}
+.embed-stat .n{font-family:var(--font-mono);font-weight:700;font-size:14.5px;color:var(--mint);text-shadow:0 0 8px rgba(47,230,184,0.4)}
+.embed-stat .l{font-size:9.5px;color:var(--muted-dim);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.modlog-entry{font-size:11.5px;color:var(--muted);padding:7px 2px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center}
+.modlog-entry:first-of-type{border-top:none;margin-top:2px}
+.modlog-tag{font-family:var(--font-mono);font-size:9.5px;padding:2px 7px;border-radius:4px;display:inline-flex;align-items:center;gap:4px}
+.tag-warn{background:rgba(255,182,39,0.14);color:#ffb627}
+.tag-note{background:rgba(124,92,255,0.16);color:#b6a4ff}
+.discord-actions{display:flex;gap:8px;margin-top:14px}
+.dbtn{
+  flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:9px;border-radius:8px;cursor:default;
+  font-family:var(--font-display);
+  box-shadow:0 1px 0 rgba(255,255,255,0.18) inset, 0 3px 8px rgba(0,0,0,0.3);
+}
+.dbtn-accept{background:linear-gradient(180deg,#5cff9a,#1f7a3c);color:#04220f}
+.dbtn-reject{background:linear-gradient(180deg,#ff8f87,#a3271e);color:#2c0703}
+.dbtn-interview{background:linear-gradient(180deg,#8fc4ff,#1c6bab);color:#052540}
+
+/* Web manager panel */
+.web-panel{padding:20px;display:flex;flex-direction:column;border-radius:16px}
+.wp-title{font-family:var(--font-mono);font-size:10.5px;color:var(--muted-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.wp-profile{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:14px}
+.wp-avatar{width:42px;height:42px;border-radius:11px;background:radial-gradient(circle at 32% 28%, #7dffb0, #1d8a3f 75%);box-shadow:0 0 10px rgba(47,230,184,0.35)}
+.wp-name{font-weight:600;font-size:14.5px;font-family:var(--font-display)}
+.wp-handle{font-size:11.5px;color:var(--muted-dim);font-family:var(--font-mono)}
+
+.checklist{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.check-item{
+  display:flex;align-items:center;gap:10px;font-size:12.5px;padding:9px 11px;border-radius:9px;
+  background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);color:var(--muted);
+}
+.check-box{
+  width:15px;height:15px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;
+  background:rgba(0,0,0,0.3);box-shadow:inset 0 1px 3px rgba(0,0,0,0.6);
+}
+.check-box.done{background:radial-gradient(circle at 35% 25%,#8dffb5,#1f7a3c);box-shadow:0 0 8px rgba(47,230,184,0.5);color:#04220f;font-weight:700}
+.check-item.done{color:var(--text)}
+
+.manager-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.status-badge{font-family:var(--font-mono);font-size:9.5px;padding:2px 8px;border-radius:100px;margin-left:auto}
+.status-pending{background:rgba(150,148,168,0.16);color:var(--muted)}
+
+.action-btn{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font-display);
+  background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:10px;padding:11px 14px;
+  box-shadow:0 1px 0 rgba(255,255,255,0.1) inset;
+  transition:transform .1s, background .15s;
+}
+.action-btn:hover{background:rgba(255,255,255,0.09)}
+.action-btn:active{transform:translateY(1px)}
+.action-btn.onboard{
+  background:linear-gradient(180deg, rgba(124,92,255,0.25), rgba(47,230,184,0.18));
+  border-color:rgba(47,230,184,0.4);
+}
+
+footer{padding:22px 0;text-align:center}
+footer p{font-size:11px;color:var(--muted-dim);font-family:var(--font-mono)}
+
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .hiring-banner{grid-column:span 1;flex-direction:column;align-items:flex-start}
+  .hiring-right{align-items:flex-start}
+  .ops-grid{grid-template-columns:1fr}
+  .row-2{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('explore')">
+      <div class="logo-mark">
+        <svg viewBox="0 0 26 26" fill="none"><path d="M2 20L14 4L11 12H24L10 24L13 15H2Z" fill="url(#g)"/><defs><linearGradient id="g" x1="2" y1="4" x2="24" y2="24"><stop stop-color="#7C5CFF"/><stop offset="1" stop-color="#2FE6B8"/></linearGradient></defs></svg>
+      </div>
+      Beamz
+    </div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nav-explore" onclick="showPage('explore')">Explore</button>
+      <button class="nav-link" id="nav-careers" onclick="showPage('careers')">Careers</button>
+      <button class="nav-link" id="nav-ops" onclick="showPage('ops')">Staff Tools (concept)</button>
+    </div>
+    <button class="nav-cta">Sign in</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- EXPLORE -->
+  <div class="page active" id="page-explore">
+    <div class="explore-head">
+      <div class="eyebrow"><span class="led-dot"></span>Explore</div>
+      <h1>What's happening on Beamz</h1>
+      <p>Featured spaces, drops, and community picks — refreshed daily.</p>
+    </div>
+
+    <div class="grid">
+      <div class="hiring-banner glass">
+        <div class="gauge"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i></div>
+        <div class="hiring-left">
+          <div class="plaque"><span class="dot"></span>We're hiring</div>
+          <h2>Help run the community you're already part of.</h2>
+          <p>Beamz is looking for moderators, community managers, and support staff. Volunteer and paid roles open now — apply in a couple minutes, right here.</p>
+        </div>
+        <div class="hiring-right">
+          <button class="btn-primary" onclick="showPage('careers')">View open roles →</button>
+          <span class="hiring-roles-count">6 roles open</span>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="card-media g1"></div>
+        <div class="card-body">
+          <div class="card-tag">Community</div>
+          <div class="card-title">Weekly Drop: Season 4</div>
+          <div class="card-sub">Ends in 3 days</div>
+        </div>
+      </div>
+      <div class="card glass">
+        <div class="card-media g2"></div>
+        <div class="card-body">
+          <div class="card-tag">Event</div>
+          <div class="card-title">Creator Spotlight</div>
+          <div class="card-sub">Live now</div>
+        </div>
+      </div>
+      <div class="card glass">
+        <div class="card-media g3"></div>
+        <div class="card-body">
+          <div class="card-tag">Feature</div>
+          <div class="card-title">New profile badges</div>
+          <div class="card-sub">Just launched</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAREERS -->
+  <div class="page" id="page-careers">
+    <div class="careers-head">
+      <div class="eyebrow"><span class="led-dot" style="background:var(--coral);box-shadow:0 0 6px var(--coral)"></span>Careers at Beamz</div>
+      <h1>Open roles</h1>
+      <p>Every application is reviewed by a staff manager before any offer goes out — including an age/ID check and a short interview.</p>
+    </div>
+
+    <div class="role-list" id="role-list"></div>
+  </div>
+
+  <!-- OPS -->
+  <div class="page" id="page-ops">
+    <div class="ops-head">
+      <div class="eyebrow"><span class="led-dot" style="background:var(--violet);box-shadow:0 0 6px var(--violet)"></span>Behind the scenes</div>
+      <h2>Staff panel &amp; manager review — concept</h2>
+      <p>Same applicant record, viewable two ways: a quick-glance panel dropped into the Discord staff channel, and a fuller dashboard on the web for the hiring manager. This is a visual concept only — nothing here is wired to real data yet.</p>
+    </div>
+
+    <div class="ops-grid">
+      <div class="glass discord-mock">
+        <div class="discord-mock-head">
+          <span class="discord-hash">#</span>
+          <span class="title">staff-applications</span>
+          <span class="label">Bot panel</span>
+        </div>
+        <div class="discord-embed screen-inset">
+          <div class="embed-top">
+            <div class="embed-avatar"></div>
+            <div>
+              <div class="embed-name">jules.codes — Community Moderator</div>
+              <div class="embed-sub">Applied 2 hours ago · Member since Jan 2025</div>
+            </div>
+          </div>
+          <div class="embed-stat-grid">
+            <div class="embed-stat screen-inset"><div class="n">1,204</div><div class="l">Messages</div></div>
+            <div class="embed-stat screen-inset"><div class="n">0</div><div class="l">Warnings</div></div>
+            <div class="embed-stat screen-inset"><div class="n">98%</div><div class="l">Attendance</div></div>
+          </div>
+          <div class="modlog-entry"><span>Note added by staff</span><span class="modlog-tag tag-note">● Note</span></div>
+          <div class="modlog-entry"><span>Warned for spam (resolved)</span><span class="modlog-tag tag-warn">● Warn</span></div>
+          <div class="discord-actions">
+            <div class="dbtn dbtn-accept">✓ Accept</div>
+            <div class="dbtn dbtn-interview">📅 Interview</div>
+            <div class="dbtn dbtn-reject">✕ Reject</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass web-panel">
+        <div class="wp-title">Manager review — Web dashboard</div>
+        <div class="wp-profile">
+          <div class="wp-avatar"></div>
+          <div>
+            <div class="wp-name">jules.codes</div>
+            <div class="wp-handle">Applying for: Community Moderator</div>
+          </div>
+        </div>
+
+        <div class="checklist">
+          <div class="check-item done"><div class="check-box done">✓</div> CV received</div>
+          <div class="check-item done"><div class="check-box done">✓</div> Interview completed</div>
+          <div class="check-item"><div class="check-box">·</div> Age verified (18+)</div>
+          <div class="check-item"><div class="check-box">·</div> Government ID verified</div>
+        </div>
+
+        <div class="manager-actions">
+          <button class="action-btn">📅 Schedule interview</button>
+          <button class="action-btn">🪪 Verify age &amp; ID</button>
+          <button class="action-btn onboard">🚀 Send onboarding agreement <span class="status-badge status-pending">Not sent</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer><p>PROTOTYPE — front-end concept only, no backend or Discord bot connected</p></footer>
+
+<!-- APPLICATION MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div id="modal-form-view">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-role-title">Apply — Community Moderator</h3>
+          <p>Takes about 5 minutes. A manager reviews every application.</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="app-form">
+          <div class="form-section">
+            <div class="form-section-label">Basics</div>
+            <div class="row-2">
+              <div class="field">
+                <label>Full name *</label>
+                <input type="text" required placeholder="Jane Doe">
+              </div>
+              <div class="field">
+                <label>Discord username *</label>
+                <input type="text" required placeholder="jane#0001">
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Email *</label>
+                <input type="email" required placeholder="you@email.com">
+              </div>
+              <div class="field">
+                <label>Age *</label>
+                <input type="number" min="1" required placeholder="18">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-label">About you</div>
+            <div class="field">
+              <label>Why do you want to join the Beamz team? *</label>
+              <textarea required placeholder="Tell us what draws you to this role..."></textarea>
+            </div>
+            <div class="field">
+              <label>What can you offer the team? *</label>
+              <textarea required placeholder="Skills, experience, availability, anything relevant..."></textarea>
+            </div>
+            <div class="field">
+              <label>Weekly availability *</label>
+              <select required>
+                <option value="">Select...</option>
+                <option>Under 5 hours</option>
+                <option>5–10 hours</option>
+                <option>10–20 hours</option>
+                <option>20+ hours</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-label">CV / Resume — required</div>
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('cv-input').click()">
+              <input type="file" id="cv-input" accept=".pdf,.doc,.docx" style="display:none" onchange="handleFile(this)">
+              <div id="dz-empty">
+                <div class="dz-icon">📎</div>
+                <div class="dz-text">Click to upload, or drag your CV here</div>
+                <div class="dz-sub">PDF or Word, up to 10MB</div>
+              </div>
+              <div id="dz-filled" style="display:none">
+                <div class="dz-text">CV attached</div>
+                <div class="file-chip">📄 <span id="file-name"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" required id="confirm-check">
+            <label for="confirm-check">I confirm the information above is accurate, and I understand a manager may contact me for an interview and identity/age verification before any offer is made.</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <span class="required-note">* required</span>
+        <button class="btn-primary" onclick="submitApp()">Submit application</button>
+      </div>
+    </div>
+
+    <div id="modal-success-view" style="display:none">
+      <div class="success-state">
+        <div class="success-icon">✓</div>
+        <h3>Application received</h3>
+        <p>Your CV and answers were sent to the staff review channel. A manager will reach out to schedule an interview and verify your details.</p>
+        <button class="btn-secondary" style="margin-top:20px" onclick="closeModal()">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const roles = [
+  {name:"Community Moderator", tags:["Volunteer","Remote","Discord"], initials:"CM"},
+  {name:"Senior Moderator", tags:["Volunteer","Remote","Discord"], initials:"SM"},
+  {name:"Community Manager", tags:["Paid","Remote"], initials:"CM"},
+  {name:"Support Agent", tags:["Paid","Remote"], initials:"SA"},
+  {name:"Content Creator Liaison", tags:["Volunteer","Remote"], initials:"CL"},
+  {name:"Events Coordinator", tags:["Volunteer","Remote"], initials:"EC"},
+];
+
+function renderRoles(){
+  const list = document.getElementById('role-list');
+  list.innerHTML = roles.map(r => `
+    <div class="role-row glass">
+      <div class="role-info">
+        <div class="role-icon screen-inset">${r.initials}</div>
+        <div>
+          <div class="role-name">${r.name}</div>
+          <div class="role-meta">${r.tags.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="openModal('${r.name.replace(/'/g,"\\'")}')">Apply</button>
+    </div>
+  `).join('');
+}
+renderRoles();
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('nav-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openModal(roleName){
+  document.getElementById('modal-role-title').textContent = 'Apply — ' + roleName;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-form-view').style.display = 'block';
+  document.getElementById('modal-success-view').style.display = 'none';
+  document.getElementById('app-form').reset();
+  resetDropzone();
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+document.getElementById('modal-overlay').addEventListener('click', e=>{
+  if(e.target.id === 'modal-overlay') closeModal();
+});
+
+function resetDropzone(){
+  document.getElementById('dropzone').classList.remove('filled');
+  document.getElementById('dz-empty').style.display = 'block';
+  document.getElementById('dz-filled').style.display = 'none';
+}
+function handleFile(input){
+  if(input.files && input.files[0]){
+    document.getElementById('file-name').textContent = input.files[0].name;
+    document.getElementById('dz-empty').style.display = 'none';
+    document.getElementById('dz-filled').style.display = 'block';
+    document.getElementById('dropzone').classList.add('filled');
+  }
+}
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e=>{e.preventDefault(); dz.classList.add('drag')});
+dz.addEventListener('dragleave', ()=> dz.classList.remove('drag'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('drag');
+  if(e.dataTransfer.files && e.dataTransfer.files[0]){
+    document.getElementById('cv-input').files = e.dataTransfer.files;
+    handleFile(document.getElementById('cv-input'));
+  }
+});
+
+function submitApp(){
+  const form = document.getElementById('app-form');
+  const cvAttached = document.getElementById('dropzone').classList.contains('filled');
+  if(!form.checkValidity()){
+    form.reportValidity();
+    return;
+  }
+  if(!cvAttached){
+    alert('Please attach your CV before submitting.');
+    return;
+  }
+  document.getElementById('modal-form-view').style.display = 'none';
+  document.getElementById('modal-success-view').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
